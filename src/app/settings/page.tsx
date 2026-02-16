@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import { AlertCircle, CheckCircle, RefreshCw } from "lucide-react";
 import type { MetaAdAccount } from "@/types/meta";
 
+type EnvVar = { set: boolean; preview: string };
+type EnvVars = Record<string, EnvVar>;
+
 export default function SettingsPage() {
   const [accounts, setAccounts] = useState<MetaAdAccount[]>([]);
   const [loading, setLoading] = useState(true);
@@ -11,6 +14,7 @@ export default function SettingsPage() {
   const [connectionStatus, setConnectionStatus] = useState<
     "checking" | "connected" | "error"
   >("checking");
+  const [envVars, setEnvVars] = useState<EnvVars | null>(null);
 
   useEffect(() => {
     async function checkConnection() {
@@ -32,7 +36,18 @@ export default function SettingsPage() {
       }
     }
 
+    async function checkEnvVars() {
+      try {
+        const res = await fetch("/api/meta/env-check");
+        const data = await res.json();
+        setEnvVars(data);
+      } catch {
+        // silently fail
+      }
+    }
+
     checkConnection();
+    checkEnvVars();
   }, []);
 
   return (
@@ -80,6 +95,42 @@ export default function SettingsPage() {
           )}
         </div>
       </div>
+
+      {/* Environment Variables */}
+      {envVars && (
+        <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
+          <h2 className="text-lg font-semibold text-gray-900">
+            Environment Variables
+          </h2>
+          <div className="space-y-3">
+            {Object.entries(envVars).map(([key, value]) => (
+              <div
+                key={key}
+                className="flex items-center justify-between border border-gray-100 rounded-lg px-4 py-3"
+              >
+                <div className="flex items-center gap-3">
+                  {value.set ? (
+                    <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
+                  ) : (
+                    <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+                  )}
+                  <span className="font-mono text-sm text-gray-800">{key}</span>
+                </div>
+                <span
+                  className={`font-mono text-sm ${
+                    value.set ? "text-gray-500" : "text-red-600 font-medium"
+                  }`}
+                >
+                  {value.preview}
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-gray-500">
+            Values are masked for security. Only the first and last few characters are shown.
+          </p>
+        </div>
+      )}
 
       {/* Ad Accounts */}
       {accounts.length > 0 && (
