@@ -3,8 +3,8 @@ import "./globals.css";
 import { Sidebar } from "@/components/sidebar";
 
 export const metadata: Metadata = {
-  title: "Meta Ads Manager",
-  description: "Manage your Meta advertising campaigns",
+  title: "Pulse - SaaS Analytics Dashboard",
+  description: "Real-time business metrics and analytics for your SaaS",
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased bg-gray-50 font-sans">
+      <body className="antialiased bg-[#f8f9fb] font-sans">
         <div className="flex min-h-screen">
           <Sidebar />
           <main className="flex-1 p-8 overflow-auto">{children}</main>
